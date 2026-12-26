@@ -1,0 +1,6 @@
+tb_script/work/
+*.log
+*.wlf
+*.vcd
+transcript
+modelsim.ini
