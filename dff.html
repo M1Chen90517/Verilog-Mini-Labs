@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D 触发器 · 波形回放</title>
+<style>
+body{background:#101922;color:#edf5fb;font:16px/1.6 system-ui;margin:5vw auto;width:min(92%,960px)}small,output{color:#6ce4bf;font: bold 16px monospace}h1{font-size:clamp(23px,4vw,34px);margin:8px 0}p{color:#bed0de}
+svg{background:#162533;width:100%;border-radius:14px;display:block;margin:20px 0}text{fill:#dbe8ef;font:16px monospace}
+button{background:#223749;border:1px solid #456174;color:white;padding:10px 14px;border-radius:9px;cursor:pointer;margin:3px}button:hover,button:focus{border-color:#6ce4bf}input{width:100%;accent-color:#6ce4bf}output{display:block;margin:14px 0}b{color:#ffca7a}
+</style>
+<small>FPGA / 1116　·　MODELSIM</small>
+<h1>同样是低脉冲，Q 为什么只变了一次？</h1>
+<p>橙色区间标出两次短脉冲。拖动时间线，或逐次查看信号变化。X 表示初值未知。</p>
+<div><button id="preset">10 ns · 置位</button><button id="clearQ">27 ns · 清零</button><button id="rise">35 ns · 采样</button></div>
+<svg id="plot" viewBox="0 0 780 335" role="img" aria-label="时钟、复位、置位、数据与输出波形"></svg>
+<input id="cursor" type="range" min="0" max="356" value="10" aria-label="时间，纳秒">
+<output id="readout"></output>
+<button id="prev">← 上一变化</button><button id="next">下一变化 →</button><button id="start">回到起点</button>
+<p id="reason" aria-live="polite"></p>
+<script>
+const trace=[[0,"0","1","1","0","x"],[1,"0","0","1","0","0"],[5,"1","0","1","0","0"],[10,"0","1","0","0","0"],[12,"0","1","1","0","0"],[15,"1","1","1","0","0"],[20,"0","1","1","1","0"],[25,"1","1","1","1","1"],[27,"1","0","1","1","0"],[29,"1","1","1","1","0"],[30,"0","1","1","1","0"],[35,"1","1","1","1","1"],[40,"0","1","1","0","1"],[45,"1","1","1","0","0"],[50,"0","0","0","0","0"],[55,"1","0","0","0","0"],[60,"0","1","1","0","0"],[65,"1","1","1","0","0"],[70,"0","0","0","1","0"],[75,"1","0","0","1","0"],[80,"0","1","1","0","0"],[85,"1","1","1","0","0"],[90,"0","0","1","0","0"],[95,"1","0","1","0","0"],[100,"0","1","1","0","0"],[105,"1","1","1","0","0"],[110,"0","0","1","1","0"],[115,"1","0","1","1","0"],[120,"0","1","1","0","0"],[125,"1","1","1","0","0"],[130,"0","1","0","0","0"],[135,"1","1","0","0","1"],[140,"0","1","1","0","1"],[145,"1","1","1","0","0"],[150,"0","1","0","1","0"],[155,"1","1","0","1","1"],[160,"0","1","1","0","1"],[165,"1","1","1","0","0"],[170,"0","1","1","0","0"],[175,"1","1","1","0","0"],[180,"0","1","1","0","0"],[185,"1","1","1","0","0"],[190,"0","1","1","1","0"],[195,"1","1","1","1","1"],[200,"0","1","1","1","1"],[205,"1","1","1","1","1"],[210,"0","0","0","0","0"],[215,"1","0","0","0","0"],[220,"0","1","1","1","0"],[225,"1","1","1","1","1"],[230,"0","0","0","1","0"],[235,"1","0","0","1","0"],[240,"0","1","1","1","0"],[245,"1","1","1","1","1"],[250,"0","0","1","0","0"],[255,"1","0","1","0","0"],[260,"0","1","1","1","0"],[265,"1","1","1","1","1"],[270,"0","0","1","1","0"],[275,"1","0","1","1","0"],[280,"0","1","1","1","0"],[285,"1","1","1","1","1"],[290,"0","1","0","0","1"],[295,"1","1","0","0","1"],[300,"0","1","1","1","1"],[305,"1","1","1","1","1"],[310,"0","1","0","1","1"],[315,"1","1","0","1","1"],[320,"0","1","1","1","1"],[325,"1","1","1","1","1"],[330,"0","1","1","0","1"],[335,"1","1","1","0","0"],[340,"0","1","1","1","0"],[345,"1","1","1","1","1"],[350,"0","1","1","1","1"],[355,"1","1","1","1","1"]];
+const el=id=>document.getElementById(id);
+const state=t=>trace.filter(r=>r[0]<=t).pop();
+function show(t){
+ const lo=Math.min(306,Math.max(0,t-38)), hi=lo+50;
+ const X=n=>90+(n-lo)*13;
+ const row=state(t), labels=['clk','rst_n','set_n','D','Q'];
+ let svg='<defs><clipPath id="area"><rect x="90" width="650" height="300"/></clipPath></defs>';
+ for(let n=Math.ceil(lo/5)*5;n<=hi;n+=5)
+  svg+='<path stroke="#304457" d="M'+X(n)+' 8v285"/><text text-anchor="middle" x="'+X(n)+'" y="317">'+n+'</text>';
+ svg+='<g clip-path="url(#area)">';
+ for(const n of [10,27])svg+='<rect x="'+X(n)+'" width="26" height="295" fill="#ffbb5026"/>';
+ labels.forEach((label,j)=>{
+  const y=v=>24+j*56+(v==='1'?0:v==='0'?29:14);
+  let d='M90 '+y(state(lo)[j+1]);
+  for(const r of trace)if(r[0]>lo&&r[0]<=hi)d+='H'+X(r[0])+'V'+y(r[j+1]);
+  svg+='<path fill="none" stroke="'+(j===4?'#6ce4bf':'#99cfff')+'" stroke-width="3" d="'+d+'H740"/>';
+ });
+ svg+='</g><path stroke="#ffca7a" stroke-width="2" d="M'+X(t)+' 5v290"/>';
+ labels.forEach((l,j)=>svg+='<text x="8" y="'+(44+56*j)+'">'+l+' '+row[j+1].toUpperCase()+'</text>');
+ el('plot').innerHTML=svg;
+ el('cursor').value=t;
+ el('readout').textContent=t+' ns   /   356 ns     Q = '+row[5].toUpperCase();
+ el('reason').textContent=t===0?'尚未清零，Q 未知。':row[2]==='0'?'rst_n 为低，立即清零，优先级最高。':t>=10&&t<15?'置位脉冲在 12 ns 结束，赶不上 15 ns 的上升沿。':t>=29&&t<35?'复位已解除，Q 保持 0，等待 35 ns 上升沿。':t%10===5?(row[3]==='0'?'上升沿遇到低有效置位，Q 置 1。':'上升沿采样，Q 取 D 的值。'):'此刻没有上升沿，Q 保持原值。';
+}
+el('cursor').oninput=e=>show(+e.target.value);
+for(const [id,t] of Object.entries({preset:10,clearQ:27,rise:35,start:0}))el(id).onclick=()=>show(t);
+el('next').onclick=()=>show((trace.find(r=>r[0]>+el('cursor').value)||[356])[0]);
+el('prev').onclick=()=>show((trace.filter(r=>r[0]<+el('cursor').value).pop()||[0])[0]);
+show(10);
+</script></html>

@@ -274,3 +274,8 @@ vlog -sv  dff_controls.v tb_dff_controls.sv
 vsim -c -onfinish stop work.tb_dff_controls -do "run -all; quit -f"
 ```
 
+### 离线查看触发器波形
+
+下载并双击 [dff.html](dff.html)。页面内置本次 ModelSim 仿真事件，无需安装软件。拖动时间线查看 0–356 ns，竖线处显示当前电平。先点 10 ns 看置位脉冲，再点 27 ns 和 35 ns 对比清零与重新采样。
+
+运行 `node test-dff.cjs` 检查 357 个时间点和导航逻辑。运行上面的仿真后，还可执行 `node test-dff.cjs dff_controls.vcd`，比对 1 ps 时间精度的 ModelSim 信号记录。
