@@ -154,3 +154,22 @@ vlog -sv labs.v scan6.v tb_scan6.sv
 vsim -c -onfinish stop work.tb_scan6 -do "run -all; quit -f"
 ```
 
+## test1219 · 固定显示 23:57:39
+
+[fixed6.v](fixed6.v) 复现两份练习共用的扫描时序。显示内容固定为六个数字 235739，冒号仅用于阅读。50 MHz 主时钟下使用单拍使能，保留原分频方波首次上升沿的相位。
+
+|复位释放后拍数|0|25,000|75,000|125,000|175,000|225,000|275,000|
+|---|---|---|---|---|---|---|---|
+|选中位|0|1|2|3|4|5|0|
+|数字|9|3|7|5|3|2|9|
+
+首次换位在 0.5 ms，之后每 1 ms 换一位。每位每 6 ms 刷新一次，约 166.7 Hz。测试台逐拍计算期望位置并核对段码，共 600,000 拍、12 次换位。波形只记录复位、位选和段码。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv labs.v scan6.v fixed6.v tb_fixed6.sv
+vsim -c -onfinish stop work.tb_fixed6 -do "run -all; quit -f"
+```
+
