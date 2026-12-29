@@ -251,3 +251,26 @@ vlog -sv  limit60.v tb_limit60.sv
 vsim -c -onfinish stop work.tb_limit60 -do "run -all; quit -f"
 ```
 
+## test1116 · D 触发器的异步清零和同步置位
+
+[dff_controls.v](dff_controls.v) 的两个控制端都是低有效。先看 rst_n，再看时钟，最后判断 set_n。
+
+|rst_n|时钟事件|set_n|Q 的变化|
+|---|---|---|---|
+|0|任意|任意|立即清零|
+|1|无上升沿|任意|保持|
+|1|上升沿|0|置 1|
+|1|上升沿|1|采样 D|
+
+打开 dff_controls.vcd，先看 10–12 ns 的置位脉冲。它在 15 ns 上升沿之前结束，Q 一直为 0。再看 27–29 ns 的清零脉冲。Q 在 27 ns 从 1 变为 0，29 ns 解除复位时仍为 0，到 35 ns 才重新采到 D=1。这里讨论理想 RTL，实际器件还需满足复位脉宽与释放时序要求。
+
+测试台覆盖两种旧状态和八种输入组合，并检查两个脉冲，共 55 次断言。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv  dff_controls.v tb_dff_controls.sv
+vsim -c -onfinish stop work.tb_dff_controls -do "run -all; quit -f"
+```
+
