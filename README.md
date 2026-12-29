@@ -228,3 +228,26 @@ vlog -sv labs.v scan6.v time24.v clock6.v tb_clock6.sv
 vsim -c -onfinish stop work.tb_clock6 -do "run -all; quit -f"
 ```
 
+## test1120 · 秒序号和经过时间
+
+[limit60.v](limit60.v) 保留原练习的 1 到 60 编号，另给出从零开始累计的 elapsed_min、elapsed_sec。实际计时需要每秒一个输入上升沿。
+
+|累计脉冲|练习分、秒输出|经过时间|
+|---:|---|---|
+|0|00:01|00:00|
+|59|00:60|00:59|
+|60|01:01|01:00|
+|3599|59:60|59:59|
+|3600|60:01|60:00|
+|3601 及以后|60:00|60:00|
+
+第 3600 拍刚完成进位，下一拍才命中分钟等于 60 的分支。测试逐拍检查到 3610，覆盖停止后的保持。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv  limit60.v tb_limit60.sv
+vsim -c -onfinish stop work.tb_limit60 -do "run -all; quit -f"
+```
+
