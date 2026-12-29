@@ -214,3 +214,17 @@ vlog -sv  time24.v tb_time24.sv
 vsim -c -onfinish stop work.tb_time24 -do "run -all; quit -f"
 ```
 
+## test1225 · 六位电子钟顶层
+
+[clock6.v](clock6.v) 把计时、十进制拆位和六位扫描接在一个时钟域。50 MHz 下首次进秒在 0.5 秒，之后每秒一次。首次换位在 0.5 毫秒，之后每毫秒一次。复位显示 112637，从秒个位开始扫描，scan 高有效，scan_n 两位恒为零，seg 低有效。段码跟随当前时间，跨秒的一帧可能包含前后两个时刻的数字。
+
+仿真把秒和换位半周期缩为 7 拍和 1 拍，逐拍验证 30,000 拍，跨过 11:59:59 到 12:00:00。默认参数用预置计数检查首次触发边界，未做板级验证。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv labs.v scan6.v time24.v clock6.v tb_clock6.sv
+vsim -c -onfinish stop work.tb_clock6 -do "run -all; quit -f"
+```
+
