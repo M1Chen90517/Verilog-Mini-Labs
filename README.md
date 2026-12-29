@@ -1,6 +1,6 @@
-# Verilog Mini Labs · 六个基础实验
+# Verilog Mini Labs · 基础实验与时序练习
 
-从两个开关开始，最后把计数值接到数码管。课程练习整理为 Verilog-2005，模块均在 labs.v，可分别指定顶层。原始工程不随仓库分发。
+从两个开关开始，最后把计数值接到数码管。课程练习整理为 Verilog-2005，下表六项在 labs.v，补充实验按文件独立运行，可分别指定顶层。原始工程不随仓库分发。
 
 | 来源 | 模块 | 观察要点 |
 |---|---|---|
@@ -73,5 +73,19 @@ vsim -c -onfinish stop work.tb_fall -do "run -all; quit -f"
 vlib work
 vlog -sv blink.v tb_blink.sv
 vsim -c -onfinish stop work.tb_blink -do "run -all; quit -f"
+```
+
+## 一个开关控制 12 路 LED
+
+打开 [fanout.v](fanout.v) 看复制运算符 `{12{sw}}`。同一个输入信号复制到 12 个输出位，不需要时钟。开关为 0 时输出 12'h000，为 1 时输出 12'hFFF。实际亮灭取决于开发板 LED 的有效电平。
+
+测试依次输入 0、1、0、1、0，每次检查全部 12 位。只对比稳定的二值输入，未模拟开关抖动。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv fanout.v tb_fanout.sv
+vsim -c -onfinish stop work.tb_fanout -do "run -all; quit -f"
 ```
 
