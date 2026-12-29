@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四位左移实验</title><style>
+body{font:16px/1.7 system-ui;background:#101f31;color:#edf5ff;max-width:700px;margin:5vh auto;padding:0 5%}
+h1{font-size:25px}button,select{font:inherit;background:#1e344f;color:inherit;border:1px solid #627993;padding:8px 13px;cursor:pointer;border-radius:8px}
+section{background:#152c44;border-radius:15px;padding:20px;margin:18px 0}
+.row{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:8px;margin:12px 0}
+.row button,.row b{font:bold 28px/2 monospace;border-radius:8px;background:#0a1928;padding:0}
+.row button[aria-pressed=true],.row b.on{background:#76dfc8;color:#102132}
+small{color:#94c0e5}output{display:block;color:#ffce88}code{color:#7ce3ce}
+</style>
+<h1>四位左移 · 消失的高位</h1>
+<p>点按输入位，再调整移位量。输入 a 和输出 b 都是 4 位无符号数。</p>
+<label>左移 <select id="amount"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select> 位</label>　<button id="reset">恢复示例</button>
+<section><code id="formula"></code><div class="row"><small>a[3]</small><small>a[2]</small><small>a[1]</small><small>a[0]</small></div>
+<div class="row" id="bits"></div>
+<div class="row" id="source"></div><div class="row" id="result"></div>
+<output id="report"></output></section>
+<p>试试 1101 左移两位。最左边的 11 被移出，剩下的 01 移到高位，低位补两个 0，得到 0100。切换最高位时，输出会变吗？</p>
+<p>这里是组合逻辑，没有时钟等待。与合集中的 12 灯循环移位不同，移出去的位不会绕回。</p>
+<script>
+function shift4(a,n){
+ const bits=a.toString(2).padStart(4,'0');
+ return {bits,lost:bits.slice(0,n),out:bits.slice(n)+'0'.repeat(n)};
+}
+const el=id=>document.getElementById(id);
+let a=13;
+function draw(){
+ const n=Number(el('amount').value),r=shift4(a,n);
+ el('formula').textContent='assign b = a << '+n+';';
+ el('bits').innerHTML=[...r.bits].map((v,i)=>'<button data-i="'+i+'" aria-label="输入位 '+(3-i)+'" aria-pressed="'+(v==='1')+'">'+v+'</button>').join('');
+ el('source').innerHTML=[3,2,1,0].map(i=>'<small>'+(i<n?'补 0':'来自 a['+(i-n)+']')+'</small>').join('');
+ el('result').innerHTML=[...r.out].map(v=>'<b class="'+(v==='1'?'on':'')+'">'+v+'</b>').join('');
+ el('report').textContent='移出 '+(r.lost||'无')+'　输入 '+a+'　输出 '+parseInt(r.out,2);
+}
+el('bits').onclick=e=>{
+ const i=e.target.dataset.i;if(i===undefined)return;
+ a^=8>>i;draw();el('bits').children[i].focus();
+};
+el('amount').onchange=draw;
+el('reset').onclick=()=>{a=13;el('amount').value=2;draw()};
+draw();
+</script></html>
