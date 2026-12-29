@@ -134,3 +134,23 @@ vlog -sv labs.v blink.v display_demo.v tb_display_demo.sv
 vsim -c -onfinish stop work.tb_display_demo -do "run -all; quit -f"
 ```
 
+## test1218 · 六位数码管动态扫描
+
+[scan6.v](scan6.v) 将六个四位数字打包为 digits，最低四位对应最右侧。复位选中第 0 位。advance 为 1 时每个上升沿换一位，为 0 时保持位选，段码随当前输入组合变化。位选高有效，段码低有效，沿用 labs.v 中的 seven_seg。原练习未指定非法码的新输出，整理版将 A–F 显式熄灭。
+
+|输入 24'h235739 的扫描顺序|秒个|秒十|分个|分十|时个|时十|
+|---|---|---|---|---|---|---|
+|sel（十六进制）|01|02|04|08|10|20|
+|数字|9|3|7|5|3|2|
+|seg（十六进制）|90|B0|F8|92|B0|A4|
+
+测试台在六个位置分别遍历 0–F，检查 96 组位选与段码，并验证 96 次换位。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv labs.v scan6.v tb_scan6.sv
+vsim -c -onfinish stop work.tb_scan6 -do "run -all; quit -f"
+```
+
