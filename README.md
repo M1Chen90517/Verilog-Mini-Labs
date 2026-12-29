@@ -115,3 +115,22 @@ vlog -sv chase.v tb_chase.sv
 vsim -c -onfinish stop work.tb_chase -do "run -all; quit -f"
 ```
 
+## 数码管 · 固定 6 与循环计数
+
+test1211 的顶层缺失计数器实例名，段码固定为 82。这里复用 blink.v 和 labs.v 重新搭建教学顶层。FIXED=1 时固定输出低有效段码 82（数字 6），FIXED=0 时在 wave 上升沿更新，依次显示 0 到 9、第 10 态空白、回到 0。位选沿用 FF，上板前需确认位选极性。此例用分频方波作派生时钟，实际工程需约束该时钟或改用同步使能。
+
+|50 MHz 输入下的 HALF|方波频率|首次上升沿|相邻上升沿|
+|---|---|---|---|
+|25,000（对照 test1217）|1 kHz|0.5 ms|1 ms|
+|25,000,000（默认）|1 Hz|0.5 s|1 s|
+
+每 HALF 拍翻转一次。测试在固定模式跑 50,001 拍核对 1 kHz 方波，计数模式用 HALF=3 加速核对段码、空白拍和回绕。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv labs.v blink.v display_demo.v tb_display_demo.sv
+vsim -c -onfinish stop work.tb_display_demo -do "run -all; quit -f"
+```
+
