@@ -279,3 +279,29 @@ vsim -c -onfinish stop work.tb_dff_controls -do "run -all; quit -f"
 下载并双击 [dff.html](dff.html)。页面内置本次 ModelSim 仿真事件，无需安装软件。拖动时间线查看 0–356 ns，竖线处显示当前电平。先点 10 ns 看置位脉冲，再点 27 ns 和 35 ns 对比清零与重新采样。
 
 运行 `node test-dff.cjs` 检查 357 个时间点和导航逻辑。运行上面的仿真后，还可执行 `node test-dff.cjs dff_controls.vcd`，比对 1 ps 时间精度的 ModelSim 信号记录。
+
+## test1008 · 二选一数据选择器与四选一扩展
+
+[mux_lab.v](mux_lab.v) 按原理图连接一个非门、两个与门和一个或门。选择端 S 决定哪一路可以通过。逻辑式为 `F = (P0 & ~S) | (P1 & S)`。
+
+|P1 P0|S=0 时 F|S=1 时 F|
+|---|---|---|
+|00|0|0|
+|01|1|0|
+|10|0|1|
+|11|1|1|
+
+在 mux_lab.vcd 中观察 20–40 ns。P1 P0 保持 01，30 ns 时 S 从 0 变成 1，输出随之从 1 变成 0。展开 base 可看两个与门的输出 path0 和 path1。
+
+扩展练习 mux4_tree 用三个二选一模块搭成两级。第一级用 sel[0] 分别在 P0、P1 和 P2、P3 中选择，第二级用 sel[1] 选择低组或高组。比如 sel=10 时，先得到 P0 和 P2，再选 P2。
+
+测试台用向量下标独立计算期望值，覆盖二选一的 8 种和四选一的 64 种二值输入。每组保持 10 ns，检查稳定值，不模拟器件传播延迟。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv  mux_lab.v tb_mux_lab.sv
+vsim -c -onfinish stop work.tb_mux_lab -do "run -all; quit -f"
+```
+
