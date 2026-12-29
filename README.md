@@ -194,3 +194,23 @@ vlog -sv labs.v scan6.v bcd3.v tb_bcd3.sv
 vsim -c -onfinish stop work.tb_bcd3 -do "run -all; quit -f"
 ```
 
+## test1224 · 24 小时计时核心
+
+[time24.v](time24.v) 保留练习复位值 11:26:37。tick 为高的每个上升沿推进一秒，其他拍保持。进位在同一拍完成，跨小时不会短暂出现旧小时配新分钟。低电平复位立即生效。
+
+|推进前|推进一秒后|
+|---|---|
+|11:26:59|11:27:00|
+|11:59:59|12:00:00|
+|23:59:59|00:00:00|
+
+测试台独立用午夜以来的总秒数取模，核对一整天再多一秒，每次推进前另查一拍保持。用脉冲加速仿真。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv  time24.v tb_time24.sv
+vsim -c -onfinish stop work.tb_time24 -do "run -all; quit -f"
+```
+
