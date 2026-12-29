@@ -54,3 +54,24 @@ vlog -sv fall.v tb_fall.sv
 vsim -c -onfinish stop work.tb_fall -do "run -all; quit -f"
 ```
 
+## 分频闪灯 · 区分翻转间隔和周期
+
+原练习把条件写成 count ≤ 49,999,999。从零开始条件一直成立，计数器反复清零，LED 每拍翻转。修正版只在计数达到 HALF_TICKS − 1 时翻转，低电平异步复位时清零。
+
+50 MHz 时钟下，默认每 50,000,000 拍翻转一次，即亮一秒、灭一秒，完整周期两秒。若要每秒一个完整周期，将 HALF_TICKS 设为 25,000,000。参数须为正整数。
+
+|复位释放后的拍数|0|1|2|3|4|5|6|
+|---|---|---|---|---|---|---|---|
+|HALF_TICKS = 3 时的计数|0|1|2|0|1|2|0|
+|led|0|0|0|1|1|1|0|
+
+仿真分两轮共检查 58 拍，同时验证 1、3、8 三种短间隔和默认值。默认实例预置到 49,999,998 检查翻转边界，未跑完整的五千万拍。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv blink.v tb_blink.sv
+vsim -c -onfinish stop work.tb_blink -do "run -all; quit -f"
+```
+
