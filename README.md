@@ -173,3 +173,24 @@ vlog -sv labs.v scan6.v fixed6.v tb_fixed6.sv
 vsim -c -onfinish stop work.tb_fixed6 -do "run -all; quit -f"
 ```
 
+## test1221 · 二进制转三位 BCD 与扫描显示
+
+原练习高三位固定为 123，低三位来自十进制 185。[bcd3.v](bcd3.v) 将输入扩展为 10 位 value。逐位从最高位读入，每次先对大于等于 5 的十进制位加 3，再左移并送入下一位。readout 顶层沿用 scan6 的换位使能，输入建议在一帧内保持稳定。
+
+|value|digits（十六进制）|显示|overflow|
+|---|---|---|---|
+|7|007|123007|0|
+|185|185|123185|0|
+|999|999|123999|0|
+|1000–1023|FFF|123 后三位熄灭|1|
+
+溢出处理是新增约定。自检用除法和取余独立核对 1024 个输入，再对 185、1000 各扫描一帧。
+
+在仓库目录用 ModelSim 运行（已有 work 库可跳过第一行）。
+
+```sh
+vlib work
+vlog -sv labs.v scan6.v bcd3.v tb_bcd3.sv
+vsim -c -onfinish stop work.tb_bcd3 -do "run -all; quit -f"
+```
+
